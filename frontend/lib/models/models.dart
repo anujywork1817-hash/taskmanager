@@ -316,6 +316,8 @@ class MonthlyPerformance {
         coinsEarned: json['coins_earned'] ?? 0,
         onTimeRate: (json['on_time_rate'] ?? 0).toDouble(),
       );
+
+      
 }
 
 class LeaderboardEntry {

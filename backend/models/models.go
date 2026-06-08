@@ -143,3 +143,10 @@ type Attendance struct {
 	CheckOutLat  float64    `json:"check_out_lat"`
 	CheckOutLng  float64    `json:"check_out_lng"`
 }
+
+type MonthlyPerformance struct {
+	Month             string  `json:"month"`
+	TasksCompleted    int     `json:"tasks_completed"`
+	CoinsEarned       int     `json:"coins_earned"`
+	AvgCompletionTime float64 `json:"avg_completion_time"`
+}
