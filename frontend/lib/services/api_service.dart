@@ -228,7 +228,7 @@ class ApiService {
     required double latitude,
     required double longitude,
   }) async {
-    final res = await _post('/attendance/check-out', {
+final res = await _post('/attendance/checkout', {
       'wifi_ssid': wifiSsid,
       'latitude': latitude,
       'longitude': longitude,
