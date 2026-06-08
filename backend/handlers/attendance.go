@@ -10,18 +10,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// ── Office constants ──────────────────────────────────────────
 const (
 	officeWifi1 = "Jayashri wifi"
 	officeWifi2 = "Jayashri_5g"
 	officeLat   = 19.084013760155088
 	officeLng   = 73.0152449606404
-	maxRadiusM  = 100.0 // metres
+	maxRadiusM  = 100.0
 )
 
-// haversine returns the distance in metres between two lat/lng points
 func haversine(lat1, lng1, lat2, lng2 float64) float64 {
-	const R = 6371000 // Earth radius in metres
+	const R = 6371000
 	φ1 := lat1 * math.Pi / 180
 	φ2 := lat2 * math.Pi / 180
 	Δφ := (lat2 - lat1) * math.Pi / 180
@@ -31,14 +29,11 @@ func haversine(lat1, lng1, lat2, lng2 float64) float64 {
 	return R * 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 }
 
-// isAtOffice returns true if WiFi matches OR location is within radius
 func isAtOffice(ssid string, lat, lng float64) bool {
 	wifiOK := ssid == officeWifi1 || ssid == officeWifi2
-	gpsOK  := lat != 0 && lng != 0 && haversine(lat, lng, officeLat, officeLng) <= maxRadiusM
+	gpsOK := lat != 0 && lng != 0 && haversine(lat, lng, officeLat, officeLng) <= maxRadiusM
 	return wifiOK || gpsOK
 }
-
-// ─────────────────────────────────────────────────────────────
 
 type attendanceLocationReq struct {
 	WifiSSID  string  `json:"wifi_ssid"`
@@ -62,11 +57,8 @@ func CheckIn(c *gin.Context) {
 		return
 	}
 
-	// ✅ Validate office WiFi or GPS
 	if !isAtOffice(req.WifiSSID, req.Latitude, req.Longitude) {
-		c.JSON(http.StatusForbidden, gin.H{
-			"error": "Check-in allowed only from office WiFi or office location",
-		})
+		c.JSON(http.StatusForbidden, gin.H{"error": "Check-in allowed only from office WiFi or office location"})
 		return
 	}
 
@@ -103,11 +95,8 @@ func CheckOut(c *gin.Context) {
 		return
 	}
 
-	// ✅ Validate office WiFi or GPS on checkout too
 	if !isAtOffice(req.WifiSSID, req.Latitude, req.Longitude) {
-		c.JSON(http.StatusForbidden, gin.H{
-			"error": "Check-out allowed only from office WiFi or office location",
-		})
+		c.JSON(http.StatusForbidden, gin.H{"error": "Check-out allowed only from office WiFi or office location"})
 		return
 	}
 
@@ -125,4 +114,34 @@ func CheckOut(c *gin.Context) {
 	c.JSON(http.StatusOK, att)
 }
 
-// GetTodayAttendance, GetMyAttendance, GetAllAttendance stay the same...
+func GetTodayAttendance(c *gin.Context) {
+	userID := c.MustGet("userID").(uint)
+	date := time.Now().Format("2006-01-02")
+
+	var att models.Attendance
+	if err := database.DB.Where("user_id = ? AND date = ?", userID, date).First(&att).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "No attendance record for today"})
+		return
+	}
+	c.JSON(http.StatusOK, att)
+}
+
+func GetMyAttendance(c *gin.Context) {
+	userID := c.MustGet("userID").(uint)
+
+	var records []models.Attendance
+	database.DB.Where("user_id = ?", userID).Order("date desc").Limit(30).Find(&records)
+	c.JSON(http.StatusOK, records)
+}
+
+func GetAllAttendance(c *gin.Context) {
+	date := c.Query("date")
+
+	var records []models.Attendance
+	q := database.DB.Preload("User").Order("date desc, check_in_at asc")
+	if date != "" {
+		q = q.Where("date = ?", date)
+	}
+	q.Limit(200).Find(&records)
+	c.JSON(http.StatusOK, records)
+}

@@ -100,24 +100,24 @@ type CoinConfig struct {
 }
 
 type LeaderboardEntry struct {
-	UserID      uint    `json:"user_id"`
-	Name        string  `json:"name"`
-	Department  string  `json:"department"`
-	TotalCoins  int     `json:"total_coins"`
-	TasksDone   int     `json:"tasks_done"`
-	OnTime      int     `json:"on_time"`
-	Late        int     `json:"late"`
-	Rank        int     `json:"rank"`
-	OnTimeRate  float64 `json:"on_time_rate"`
+	UserID     uint    `json:"user_id"`
+	Name       string  `json:"name"`
+	Department string  `json:"department"`
+	TotalCoins int     `json:"total_coins"`
+	TasksDone  int     `json:"tasks_done"`
+	OnTime     int     `json:"on_time"`
+	Late       int     `json:"late"`
+	Rank       int     `json:"rank"`
+	OnTimeRate float64 `json:"on_time_rate"`
 }
 
 type Activity struct {
 	gorm.Model
-	Type        string    `json:"type"` // info, success, warning, error
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	UserID      *uint     `json:"user_id"`
-	User        *User     `json:"user,omitempty"`
+	Type        string `json:"type"` // info, success, warning, error
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	UserID      *uint  `json:"user_id"`
+	User        *User  `json:"user,omitempty"`
 }
 
 func LogActivity(db *gorm.DB, aType, title, desc string, userID *uint) {
@@ -145,8 +145,10 @@ type Attendance struct {
 }
 
 type MonthlyPerformance struct {
-	Month             string  `json:"month"`
-	TasksCompleted    int     `json:"tasks_completed"`
-	CoinsEarned       int     `json:"coins_earned"`
-	AvgCompletionTime float64 `json:"avg_completion_time"`
+	Month       string  `json:"month"`
+	TasksDone   int64   `json:"tasks_done"`
+	OnTime      int64   `json:"on_time"`
+	Late        int64   `json:"late"`
+	CoinsEarned int64   `json:"coins_earned"`
+	OnTimeRate  float64 `json:"on_time_rate"`
 }
